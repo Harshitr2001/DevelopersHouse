@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% include "partials/search.html" with heading="Connect with developers" placeholder="Search by name, intro or skill" %}
+
+<section class="container section">
+  {% if page.object_list %}
+  <div class="grid">
+    {% for profile in page %}
+    <article class="card">
+      <div class="card__body">
+        <div class="person">
+          {% include "partials/avatar.html" %}
+          <div>
+            <h2><a class="card__link" href="{% url 'user-profile' profile.id %}">{{ profile.name|default:profile.username }}</a></h2>
+            {% if profile.short_intro %}<p class="muted">{{ profile.short_intro|truncatechars:60 }}</p>{% endif %}
+          </div>
+        </div>
+        {% if profile.bio %}<p class="person__bio">{{ profile.bio|truncatechars:150 }}</p>{% endif %}
+        <div class="tags">
+          {% for skill in profile.skill_set.all|slice:":5" %}<span class="tag">{{ skill }}</span>{% endfor %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{% if search_query %}No developers match "{{ search_query }}".{% else %}No developers have joined yet.{% endif %}</p>
+  {% endif %}
+  {% include "partials/pagination.html" %}
+</section>
+{% endblock %}

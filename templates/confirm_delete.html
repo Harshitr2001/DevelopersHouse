@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ kind }}{% endblock %}
+
+{% block content %}
+<div class="container container--form">
+  <form class="card card--padded" method="post">
+    {% csrf_token %}
+    <h1>Delete {{ kind }}</h1>
+    <p>Are you sure you want to delete "{{ object }}"? This cannot be undone.</p>
+    <div class="actions">
+      <button class="btn btn--danger" type="submit">Delete</button>
+      <a class="btn btn--plain" href="{% url 'account' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

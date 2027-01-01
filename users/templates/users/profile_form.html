@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile{% endblock %}
+
+{% block content %}
+<div class="container container--form">
+  <a class="back-link" href="{% url 'account' %}">Back to profile</a>
+  <form class="card card--padded" method="post" enctype="multipart/form-data">
+    <h1>Edit profile</h1>
+    {% include "partials/form_fields.html" %}
+    <button class="btn" type="submit">Save profile</button>
+  </form>
+</div>
+{% endblock %}

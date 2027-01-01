@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My profile{% endblock %}
+
+{% block content %}
+<div class="container section layout layout--side-first">
+  <aside class="layout__side card card--padded profile-card">
+    {% include "partials/profile_summary.html" %}
+    <a class="btn" href="{% url 'edit-account' %}">Edit profile</a>
+  </aside>
+
+  <div class="layout__main">
+    <section>
+      <h2>About me</h2>
+      <div class="prose">{{ profile.bio|default:"Add a bio so other developers know who you are."|linebreaks }}</div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>Skills</h2>
+        <a class="btn btn--plain" href="{% url 'create-skill' %}">Add skill</a>
+      </div>
+      <ul class="card rows">
+        {% for skill in skills %}
+        <li class="row">
+          <div class="row__text">
+            <h3>{{ skill }}</h3>
+            {% if skill.description %}<p>{{ skill.description }}</p>{% endif %}
+          </div>
+          <div class="row__actions">
+            <a href="{% url 'update-skill' skill.id %}" aria-label="Edit {{ skill }}">Edit</a>
+            <a class="danger" href="{% url 'delete-skill' skill.id %}" aria-label="Delete {{ skill }}">Delete</a>
+          </div>
+        </li>
+        {% empty %}
+        <li class="row muted">No skills yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>Projects</h2>
+        <a class="btn btn--plain" href="{% url 'create-project' %}">Add project</a>
+      </div>
+      <ul class="card rows">
+        {% for project in projects %}
+        <li class="row">
+          {% if project.featured_image %}<img class="row__image" src="{{ project.featured_image.url }}" alt="">{% endif %}
+          <div class="row__text">
+            <h3><a href="{% url 'project' project.id %}">{{ project.title }}</a></h3>
+            {% if project.description %}<p>{{ project.description|truncatechars:150 }}</p>{% endif %}
+          </div>
+          <div class="row__actions">
+            <a href="{% url 'update-project' project.id %}" aria-label="Edit {{ project.title }}">Edit</a>
+            <a class="danger" href="{% url 'delete-project' project.id %}" aria-label="Delete {{ project.title }}">Delete</a>
+          </div>
+        </li>
+        {% empty %}
+        <li class="row muted">No projects yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

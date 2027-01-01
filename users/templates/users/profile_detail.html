@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.name|default:profile.username }}{% endblock %}
+
+{% block content %}
+<div class="container section layout layout--side-first">
+  <aside class="layout__side card card--padded profile-card">
+    {% include "partials/profile_summary.html" %}
+    {% if request.user.profile.id != profile.id %}
+    <a class="btn" href="{% url 'create-message' profile.id %}">Send message</a>
+    {% endif %}
+  </aside>
+
+  <div class="layout__main">
+    <section>
+      <h2>About me</h2>
+      <div class="prose">{{ profile.bio|default:"Nothing here yet."|linebreaks }}</div>
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      {% for skill in top_skills %}
+      <div class="skill">
+        <h3>{{ skill }}</h3>
+        <p>{{ skill.description }}</p>
+      </div>
+      {% endfor %}
+      {% if other_skills %}
+      <h3>Other skills</h3>
+      <div class="tags">{% for skill in other_skills %}<span class="tag">{{ skill }}</span>{% endfor %}</div>
+      {% elif not top_skills %}
+      <p class="muted">No skills added yet.</p>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      {% if projects %}
+      <div class="grid">{% for project in projects %}{% include "partials/project_card.html" %}{% endfor %}</div>
+      {% else %}
+      <p class="muted">No projects shared yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

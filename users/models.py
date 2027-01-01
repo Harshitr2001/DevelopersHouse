@@ -1,16 +1,26 @@
-from django.db import models
-from django.contrib.auth.models import User
 import uuid
-# Create your models here.
 
-from django.db.models.signals import post_save, post_delete
-from django.dispatch import receiver
-# from .signals
+from django.contrib.auth.models import User
+from django.db import models
+from django.db.models import Q
+
+from developersHouse.validators import validate_image_size, validate_web_link
+
+
+class ProfileQuerySet(models.QuerySet):
+    def search(self, query):
+        if not query:
+            return self
+        return self.filter(
+            Q(name__icontains=query)
+            | Q(short_intro__icontains=query)
+            | Q(skill__name__icontains=query)
+        ).distinct()
 
 
 class Profile(models.Model):
-    user = models.OneToOneField(
-        User, on_delete=models.CASCADE, null=True, blank=True)
+    id = models.UUIDField(default=uuid.uuid4, unique=True, primary_key=True, editable=False)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
     name = models.CharField(max_length=200, blank=True, null=True)
     email = models.EmailField(max_length=500, blank=True, null=True)
     username = models.CharField(max_length=200, blank=True, null=True)
@@ -18,86 +28,69 @@ class Profile(models.Model):
     short_intro = models.CharField(max_length=200, blank=True, null=True)
     bio = models.TextField(blank=True, null=True)
     profile_image = models.ImageField(
-        null=True, blank=True, upload_to='profiles/', default="v1653639639/profiles/developer_ul4jhe.jpg")
-    social_github = models.CharField(max_length=200, blank=True, null=True)
-    social_twitter = models.CharField(max_length=200, blank=True, null=True)
-    social_linkedin = models.CharField(max_length=200, blank=True, null=True)
-    social_youtube = models.CharField(max_length=200, blank=True, null=True)
-    social_website = models.CharField(max_length=200, blank=True, null=True)
+        null=True, blank=True, upload_to="profiles/", validators=[validate_image_size]
+    )
+    social_github = models.CharField(
+        "GitHub", max_length=200, blank=True, null=True, validators=[validate_web_link]
+    )
+    social_twitter = models.CharField(
+        "Twitter", max_length=200, blank=True, null=True, validators=[validate_web_link]
+    )
+    social_linkedin = models.CharField(
+        "LinkedIn", max_length=200, blank=True, null=True, validators=[validate_web_link]
+    )
+    social_youtube = models.CharField(
+        "YouTube", max_length=200, blank=True, null=True, validators=[validate_web_link]
+    )
+    social_website = models.CharField(
+        "Website", max_length=200, blank=True, null=True, validators=[validate_web_link]
+    )
     created = models.DateTimeField(auto_now_add=True)
-    id = models.UUIDField(default=uuid.uuid4, unique=True,
-                          primary_key=True, editable=False)
 
-    def __str__(self):
-        return str(self.username)
+    objects = ProfileQuerySet.as_manager()
 
     class Meta:
-        ordering = ['created']
+        ordering = ["created"]
+
+    def __str__(self):
+        return self.username or self.name or str(self.id)
 
     @property
-    def imageURL(self):
-        try:
-            url = self.profile_image.url
-        except:
-            url = ''
-        return url
+    def social_links(self):
+        """The filled-in links as (label, url) pairs."""
+        fields = [
+            self._meta.get_field(f"social_{site}")
+            for site in ("github", "linkedin", "twitter", "youtube", "website")
+        ]
+        return [(field.verbose_name, url) for field in fields if (url := getattr(self, field.name))]
 
 
 class Skill(models.Model):
-    owner = models.ForeignKey(
-        Profile, on_delete=models.CASCADE, null=True, blank=True)
+    id = models.UUIDField(default=uuid.uuid4, unique=True, primary_key=True, editable=False)
+    owner = models.ForeignKey(Profile, on_delete=models.CASCADE, null=True, blank=True)
     name = models.CharField(max_length=200, blank=True, null=True)
     description = models.TextField(null=True, blank=True)
     created = models.DateTimeField(auto_now_add=True)
-    id = models.UUIDField(default=uuid.uuid4, unique=True,
-                          primary_key=True, editable=False)
 
     def __str__(self):
-        return str(self.name)
+        return self.name or "Unnamed skill"
 
 
 class Message(models.Model):
-    sender = models.ForeignKey(
-        Profile, on_delete=models.SET_NULL, null=True, blank=True)
+    id = models.UUIDField(default=uuid.uuid4, unique=True, primary_key=True, editable=False)
+    sender = models.ForeignKey(Profile, on_delete=models.SET_NULL, null=True, blank=True)
     recipient = models.ForeignKey(
-        Profile, on_delete=models.SET_NULL, null=True, blank=True, related_name="messages")
+        Profile, on_delete=models.SET_NULL, null=True, blank=True, related_name="messages"
+    )
     name = models.CharField(max_length=200, null=True, blank=True)
     email = models.EmailField(max_length=200, null=True, blank=True)
     subject = models.CharField(max_length=200, null=True, blank=True)
     body = models.TextField()
     is_read = models.BooleanField(default=False, null=True)
     created = models.DateTimeField(auto_now_add=True)
-    id = models.UUIDField(default=uuid.uuid4, unique=True,
-                          primary_key=True, editable=False)
-
-    def __str__(self):
-        return self.subject
 
     class Meta:
-        ordering = ['is_read', '-created']
+        ordering = ["is_read", "-created"]
 
-
-@receiver(post_delete,sender=Profile)
-def deleteUser(sender,instance,created,**kwargs):
-    user = instance.user
-    user.delete()
-
-@receiver(post_save,sender=Profile)
-def updateUser(sender,instance,created,**kwargs):
-    profile = instance
-    user = profile.user
-    if created == False:
-        user.first_name = profile.name
-        user.username = profile.username
-        user.email = profile.email
-        user.save()
-
-@receiver(post_save,sender=User)
-def createProfile(sender,instance,created,**kwargs):
-    if created:
-        user = instance
-        profiles = Profile.objects.create(
-            user=user,
-            email=user.email,
-            name = user.first_name
-        )
+    def __str__(self):
+        return self.subject or "No subject"
