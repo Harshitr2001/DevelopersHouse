@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Message {{ recipient.name }}{% endblock %}
+
+{% block content %}
+<div class="container container--form">
+  <a class="back-link" href="{% url 'user-profile' recipient.id %}">Back to profile</a>
+  <form class="card card--padded" method="post">
+    <h1>Message {{ recipient.name }}</h1>
+    {% include "partials/form_fields.html" %}
+    <button class="btn" type="submit">Send message</button>
+  </form>
+</div>
+{% endblock %}

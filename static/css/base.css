@@ -1,0 +1,150 @@
+:root {
+  --brand: #92b4ec;
+  --brand-soft: #eaf1fd;
+  --accent: #1f4fd1;
+  --accent-dark: #173ca1;
+  --ink: #16264c;
+  --text: #45506a;
+  --muted: #66708a;
+  --line: #dde4f1;
+  --page: #f8fafd;
+  --surface: #fff;
+  --danger: #b3261e;
+  --danger-soft: #fdeceb;
+  --success: #1c6b41;
+  --success-soft: #e3f6eb;
+  --radius: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 1rem/1.6 "Poppins", system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  width: min(1120px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.container--form {
+  max-width: 640px;
+  padding-block: 2.5rem;
+}
+
+.section {
+  padding-block: 2.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 1.5rem;
+}
+
+.layout {
+  display: grid;
+  gap: 2rem;
+}
+
+.layout > * {
+  min-width: 0;
+}
+
+.layout__main section + section {
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+
+  .layout--side-first {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.prose {
+  max-width: 70ch;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}

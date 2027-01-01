@@ -1,0 +1,12 @@
+{% load links %}
+{% include "partials/avatar.html" with size="large" %}
+<h1>{{ profile.name|default:profile.username }}</h1>
+{% if profile.short_intro %}<p>{{ profile.short_intro }}</p>{% endif %}
+{% if profile.location %}<p class="muted">Based in {{ profile.location }}</p>{% endif %}
+{% with links=profile.social_links %}
+{% if links %}
+<ul class="social">
+  {% for label, url in links %}<li><a href="{{ url|external_url }}" target="_blank" rel="noopener nofollow">{{ label }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+{% endwith %}

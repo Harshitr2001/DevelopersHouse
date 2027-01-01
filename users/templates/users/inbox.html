@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Inbox{% endblock %}
+
+{% block content %}
+<div class="container container--form">
+  <h1>Inbox</h1>
+  <p class="muted">{{ unread_count }} unread message{{ unread_count|pluralize }}</p>
+  <ul class="card rows">
+    {% for message in received %}
+    <li>
+      <a class="row inbox-row{% if not message.is_read %} inbox-row--unread{% endif %}" href="{% url 'message' message.id %}">
+        <span>{{ message.name|default:"Unknown sender" }}</span>
+        <span class="row__text">{{ message }}{% if not message.is_read %}<span class="visually-hidden"> (unread)</span>{% endif %}</span>
+        <time class="muted" datetime="{{ message.created|date:'c' }}">{{ message.created|date:"j M Y, H:i" }}</time>
+      </a>
+    </li>
+    {% empty %}
+    <li class="row muted">No messages yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

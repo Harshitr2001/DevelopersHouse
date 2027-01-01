@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load links %}
+
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container section layout">
+  <article class="layout__main">
+    {% if project.featured_image %}
+    <img class="project-preview" src="{{ project.featured_image.url }}" alt="Preview of {{ project.title }}">
+    {% endif %}
+    <h1>{{ project.title }}</h1>
+    {% if project.owner %}<p>By <a href="{% url 'user-profile' project.owner.id %}">{{ project.owner.name }}</a></p>{% endif %}
+
+    <h2>About the project</h2>
+    <div class="prose">{{ project.description|default:"No description yet."|linebreaks }}</div>
+
+    <section class="feedback" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading">Feedback</h2>
+      {% include "partials/rating.html" %}
+
+      {% if not request.user.is_authenticated %}
+      <p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to leave a review</a></p>
+      {% elif blocked_reason %}
+      <p class="muted">{{ blocked_reason }}</p>
+      {% else %}
+      <form class="card card--padded" method="post">
+        {% include "partials/form_fields.html" %}
+        <button class="btn" type="submit">Add review</button>
+      </form>
+      {% endif %}
+
+      {% for review in comments %}
+      <div class="comment">
+        {% include "partials/avatar.html" with profile=review.owner %}
+        <div>
+          <p>
+            {% if review.owner %}<a href="{% url 'user-profile' review.owner.id %}">{{ review.owner.name }}</a>{% else %}Former member{% endif %}
+            <span class="muted">{{ review.get_value_display }}</span>
+          </p>
+          <p>{{ review.body|linebreaksbr }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+  </article>
+
+  <aside class="layout__side card card--padded">
+    <h2>Tools and stack</h2>
+    <div class="tags">
+      {% for tag in project.tags.all %}<span class="tag">{{ tag }}</span>{% empty %}<span class="muted">No tags</span>{% endfor %}
+    </div>
+    {% if project.source_link or project.demo_link %}
+    <div class="actions">
+      {% if project.source_link %}<a class="btn btn--plain" href="{{ project.source_link|external_url }}" target="_blank" rel="noopener nofollow">Source code</a>{% endif %}
+      {% if project.demo_link %}<a class="btn btn--plain" href="{{ project.demo_link|external_url }}" target="_blank" rel="noopener nofollow">Live demo</a>{% endif %}
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

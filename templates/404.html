@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div class="container empty-page">
+  <h1>Page not found</h1>
+  <p>The page or item you asked for does not exist, or is not yours to change.</p>
+  <a class="btn" href="{% url 'profiles' %}">Back to developers</a>
+</div>
+{% endblock %}

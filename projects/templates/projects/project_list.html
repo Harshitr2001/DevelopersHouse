@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+{% include "partials/search.html" with heading="Search for projects" placeholder="Search by title, owner or tag" %}
+
+<section class="container section">
+  {% if page.object_list %}
+  <div class="grid">
+    {% for project in page %}{% include "partials/project_card.html" %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{% if search_query %}No projects match "{{ search_query }}".{% else %}No projects have been shared yet.{% endif %}</p>
+  {% endif %}
+  {% include "partials/pagination.html" %}
+</section>
+{% endblock %}

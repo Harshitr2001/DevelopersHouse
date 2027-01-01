@@ -1,0 +1,15 @@
+<article class="card project-card">
+  {% if project.featured_image %}
+  <img class="project-card__image" src="{{ project.featured_image.url }}" alt="" loading="lazy">
+  {% else %}
+  <div class="project-card__image project-card__image--empty">No preview</div>
+  {% endif %}
+  <div class="card__body">
+    <h3><a class="card__link" href="{% url 'project' project.id %}">{{ project.title }}</a></h3>
+    {% if project.owner %}<p>By {{ project.owner.name }}</p>{% endif %}
+    {% include "partials/rating.html" %}
+    <div class="tags">
+      {% for tag in project.tags.all %}<span class="tag">{{ tag }}</span>{% endfor %}
+    </div>
+  </div>
+</article>
